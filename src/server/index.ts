@@ -745,6 +745,244 @@ app.post('/api/git/sync', validatePathMiddleware, async (c) => {
   }
 });
 
+// ============================================================================
+// LIVE MONITORING ENDPOINTS
+// ============================================================================
+
+import { MonitorService } from './monitor/MonitorService';
+import { WebSocketServer, WebSocket } from 'ws';
+import {
+  getSessionSummaries,
+  getSessionTimeline,
+  getSessionStats,
+  searchSessions
+} from './sessions';
+
+const monitor = MonitorService.getInstance();
+
+// WebSocket server for live status updates
+const wss = new WebSocketServer({ noServer: true });
+
+wss.on('connection', (ws) => {
+  monitor.addWsClient(ws);
+  ws.on('error', (err) => {
+    console.error('[WS] Client error:', err.message);
+  });
+});
+
+// Watch projects when they're scanned
+const originalScanProjects = async (...args: any[]) => {
+  const result = await (globalThis as any).__originalScanProjects?.(...args);
+  return result;
+};
+
+// SSE endpoint for live updates
+app.get('/api/live/updates', async (c) => {
+  const clientId = Date.now().toString();
+
+  // For Hono with node-server, we use a simpler approach
+  // Return a streaming response using Hono's built-in streaming
+  return c.json({
+    message: 'SSE endpoint — connect via WebSocket at /ws instead',
+    clientId,
+    wsUrl: `ws://${c.req.header('host') || 'localhost:3000'}/ws`
+  });
+});
+
+// Start watching a project for live updates
+app.post('/api/monitor/watch', async (c) => {
+  try {
+    const body = await c.req.json();
+    const { path, name } = body;
+    if (!path || !name) {
+      return c.json({ error: 'path and name required' }, 400);
+    }
+    await monitor.watchProject(path, name);
+    return c.json({ success: true, watching: monitor.getWatchedCount() });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Failed to watch' }, 500);
+  }
+});
+
+// Stop watching a project
+app.post('/api/monitor/unwatch', async (c) => {
+  try {
+    const body = await c.req.json();
+    const { path } = body;
+    if (!path) {
+      return c.json({ error: 'path required' }, 400);
+    }
+    monitor.unwatchProject(path);
+    return c.json({ success: true, watching: monitor.getWatchedCount() });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Failed to unwatch' }, 500);
+  }
+});
+
+// Quick status endpoint (fast poll fallback)
+app.post('/api/monitor/quick-status', async (c) => {
+  try {
+    const body = await c.req.json();
+    const { path } = body;
+    if (!path) {
+      return c.json({ error: 'path required' }, 400);
+    }
+    const { runGitCommand } = await import('../lib/git');
+    const [branchResult, commitResult, statusResult, aheadBehindResult] = await Promise.allSettled([
+      runGitCommand(path, ['rev-parse', '--abbrev-ref', 'HEAD']),
+      runGitCommand(path, ['rev-parse', 'HEAD']),
+      runGitCommand(path, ['status', '--porcelain=v1', '--short']),
+      runGitCommand(path, ['rev-list', '--left-right', '--count', 'HEAD...@{upstream}'])
+    ]);
+
+    const currentBranch = branchResult.status === 'fulfilled' ? branchResult.value.stdout.trim() : '';
+    const currentCommit = commitResult.status === 'fulfilled' ? commitResult.value.stdout.trim() : '';
+    const hasChanges = statusResult.status === 'fulfilled' && statusResult.value.stdout.trim().length > 0;
+
+    let aheadCount = 0;
+    let behindCount = 0;
+    if (aheadBehindResult.status === 'fulfilled' && aheadBehindResult.value.exitCode === 0) {
+      const parts = aheadBehindResult.value.stdout.trim().split(/\s+/);
+      aheadCount = parseInt(parts[0], 10) || 0;
+      behindCount = parseInt(parts[1], 10) || 0;
+    }
+
+    return c.json({
+      projectPath: path,
+      currentBranch,
+      currentCommit,
+      aheadCount,
+      behindCount,
+      hasChanges,
+      timestamp: Date.now()
+    });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Quick status failed' }, 500);
+  }
+});
+
+// Live scan with monitoring (scans + starts watching all found projects)
+app.post('/api/scan-live', async (c) => {
+  let scanPath = '';
+  try {
+    const body = await c.req.json();
+    const { path } = body;
+    if (!path) {
+      return c.json({ error: 'path required' }, 400);
+    }
+    scanPath = path;
+
+    logAudit('scan_live', path, 'started');
+
+    const dirs = await getSubdirectories(path);
+    const results: Project[] = [];
+    let completed = 0;
+
+    // Process in batches
+    const batchSize = SCAN_CONCURRENCY;
+    for (let i = 0; i < dirs.length; i += batchSize) {
+      const batch = dirs.slice(i, i + batchSize);
+      const batchResults = await Promise.all(
+        batch.map(async (dir) => {
+          const dirPath = join(path, dir);
+          try {
+            const project = await detectProjectStatus(dirPath);
+            // Start watching this project
+            await monitor.watchProject(dirPath, dir);
+            return project;
+          } catch {
+            return {
+              name: dir,
+              fullPath: dirPath,
+              fileCount: 0,
+              folderSize: 0,
+              hasNodeModules: false,
+              nodeModulesSize: 0,
+              lastModified: new Date().toISOString(),
+              isGitRepo: false,
+              gitStatus: null,
+              statusLabel: 'NOT_A_REPO' as ProjectStatus
+            };
+          }
+        })
+      );
+      results.push(...batchResults);
+      completed += batch.length;
+    }
+
+    logAudit('scan_live', path, 'success', { projectCount: results.length, watching: monitor.getWatchedCount() });
+    return c.json(results);
+  } catch (err) {
+    logAudit('scan_live', scanPath, 'error');
+    return c.json({ error: err instanceof Error ? err.message : 'Live scan failed' }, 500);
+  }
+});
+
+// ============================================================================
+// SESSION HISTORY ENDPOINTS
+// ============================================================================
+
+// Get session summaries (list of sessions)
+app.get('/api/sessions', async (c) => {
+  try {
+    const limit = parseInt(c.req.query('limit') || '50');
+    const offset = parseInt(c.req.query('offset') || '0');
+    const tool = c.req.query('tool');
+
+    const sessions = getSessionSummaries(limit, offset, tool);
+    return c.json({ sessions, total: sessions.length });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to get sessions';
+    if (message.includes('not found')) {
+      return c.json({ sessions: [], total: 0, warning: message });
+    }
+    return c.json({ error: message }, 500);
+  }
+});
+
+// Get detailed timeline for a specific session
+app.get('/api/sessions/:sessionId', async (c) => {
+  try {
+    const sessionId = c.req.param('sessionId');
+    const timeline = getSessionTimeline(sessionId);
+    if (!timeline) {
+      return c.json({ error: 'Session not found' }, 404);
+    }
+    return c.json(timeline);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Failed to get session' }, 500);
+  }
+});
+
+// Get overall session statistics
+app.get('/api/sessions/stats', async (c) => {
+  try {
+    const stats = getSessionStats();
+    return c.json(stats);
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Failed to get stats' }, 500);
+  }
+});
+
+// Search sessions by prompt content
+app.get('/api/sessions/search', async (c) => {
+  try {
+    const query = c.req.query('q') || '';
+    const limit = parseInt(c.req.query('limit') || '20');
+    if (!query.trim()) {
+      return c.json({ results: [], total: 0 });
+    }
+    const results = searchSessions(query, limit);
+    return c.json({ results, total: results.length });
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Search failed' }, 500);
+  }
+});
+
+// ============================================================================
+// STATIC FILE SERVING & SPA FALLBACK
+// ============================================================================
+
 // In production, serve static files from dist/assets BEFORE the SPA catch-all
 // (API routes are registered first so they take precedence)
 if (!isDev) {
@@ -769,6 +1007,7 @@ app.get('/*', async (c) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
+const wsPort = Number(process.env.WS_PORT) || port + 1;
 
 if (import.meta.main) {
   if (isDev) {
@@ -777,10 +1016,22 @@ if (import.meta.main) {
     console.log(`ProjectRadar starting in PROD mode on http://localhost:${port}`);
   }
 
-  serve({
+  const server = serve({
     fetch: app.fetch,
     port
   });
+
+  // Upgrade handler for WebSocket
+  server.on('upgrade', (request, socket, head) => {
+    const url = new URL(request.url || '/', `http://localhost:${port}`);
+    if (url.pathname === '/ws') {
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
+    }
+  });
+
+  console.log(`WebSocket server available on ws://localhost:${port}/ws`);
 }
 
 export { app, detectProjectStatus, scanProjects };
