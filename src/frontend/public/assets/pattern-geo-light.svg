@@ -1,0 +1,30 @@
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="geo-pattern" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
+      <!-- Subtle geometric pattern - very light gray -->
+      <rect width="200" height="200" fill="#F9FAFB"/>
+      
+      <!-- Diamond shapes -->
+      <path d="M0 100 L50 50 L100 100 L50 150 Z" fill="#E5E7EB" opacity="0.3"/>
+      <path d="M100 100 L150 50 L200 100 L150 150 Z" fill="#E5E7EB" opacity="0.3"/>
+      
+      <!-- Corner triangles -->
+      <path d="M0 0 L50 0 L0 50 Z" fill="#F3F4F6" opacity="0.5"/>
+      <path d="M200 0 L150 0 L200 50 Z" fill="#F3F4F6" opacity="0.5"/>
+      <path d="M0 200 L50 200 L0 150 Z" fill="#F3F4F6" opacity="0.5"/>
+      <path d="M200 200 L150 200 L200 150 Z" fill="#F3F4F6" opacity="0.5"/>
+      
+      <!-- Center dot pattern -->
+      <circle cx="100" cy="100" r="2" fill="#E5E7EB" opacity="0.4"/>
+      <circle cx="50" cy="50" r="1.5" fill="#E5E7EB" opacity="0.3"/>
+      <circle cx="150" cy="50" r="1.5" fill="#E5E7EB" opacity="0.3"/>
+      <circle cx="50" cy="150" r="1.5" fill="#E5E7EB" opacity="0.3"/>
+      <circle cx="150" cy="150" r="1.5" fill="#E5E7EB" opacity="0.3"/>
+      
+      <!-- Subtle lines -->
+      <line x1="0" y1="0" x2="200" y2="200" stroke="#E5E7EB" stroke-width="0.5" opacity="0.2"/>
+      <line x1="200" y1="0" x2="0" y2="200" stroke="#E5E7EB" stroke-width="0.5" opacity="0.2"/>
+    </pattern>
+  </defs>
+  <rect width="200" height="200" fill="url(#geo-pattern)"/>
+</svg>

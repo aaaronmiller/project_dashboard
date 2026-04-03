@@ -1,0 +1,452 @@
+openapi: 3.0.3
+info:
+  title: ProjectRadar API
+  description: REST API for project monitoring and Git management
+  version: 1.0.0
+  contact:
+    name: ProjectRadar Team
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /api/scan:
+    post:
+      summary: Scan folder for projects
+      description: |
+        Analyzes the specified directory and returns metadata for each immediate subdirectory.
+        For Git repositories, includes detailed status information.
+      operationId: scanFolder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScanRequest'
+      responses:
+        '200':
+          description: Array of project statuses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      tags:
+        - Scan
+
+  /api/git/commit-push:
+    post:
+      summary: Commit and push changes
+      description: |
+        Stages all changes, creates a commit, and pushes to the specified branch.
+        If the branch does not exist locally, it will be created.
+      operationId: commitPush
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommitPushRequest'
+      responses:
+        '200':
+          description: Commit and push result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      tags:
+        - Git
+
+  /api/git/fetch:
+    post:
+      summary: Fetch remote status
+      description: Runs `git fetch` for the specified repository to update remote tracking branches.
+      operationId: fetchRemote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FetchRequest'
+      responses:
+        '200':
+          description: Fetch result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      tags:
+        - Git
+
+  /api/git/branches:
+    get:
+      summary: List branches
+      description: Returns all local and remote branches for the specified repository.
+      operationId: listBranches
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Absolute path to the Git repository
+      responses:
+        '200':
+          description: Branch list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BranchListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      tags:
+        - Git
+
+  /api/git/push-new-branch:
+    post:
+      summary: Push to a new branch
+      description: |
+        Creates a new branch from the current HEAD and pushes it to the remote.
+        Used as a fallback when normal push would be rejected due to conflicts.
+      operationId: pushNewBranch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushNewBranchRequest'
+      responses:
+        '200':
+          description: Push result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      tags:
+        - Git
+
+components:
+  schemas:
+    ScanRequest:
+      type: object
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: Absolute path to the directory to scan
+          example: /home/user/projects
+      additionalProperties: false
+
+    CommitPushRequest:
+      type: object
+      required:
+        - path
+        - message
+        - branch
+      properties:
+        path:
+          type: string
+          description: Absolute path to the Git repository
+          example: /home/user/projects/my-app
+        message:
+          type: string
+          description: Commit message
+          example: chore: backup before migration
+        branch:
+          type: string
+          description: Target branch to push to (will be created if it doesn't exist locally)
+          example: main
+        createBranch:
+          type: boolean
+          description: If true, create the branch if it doesn't exist (default: true for new branches)
+          default: true
+      additionalProperties: false
+
+    FetchRequest:
+      type: object
+      required:
+        - path
+      properties:
+        path:
+          type: string
+          description: Absolute path to the Git repository
+          example: /home/user/projects/my-app
+      additionalProperties: false
+
+    PushNewBranchRequest:
+      type: object
+      required:
+        - path
+        - branchName
+      properties:
+        path:
+          type: string
+          description: Absolute path to the Git repository
+          example: /home/user/projects/my-app
+        branchName:
+          type: string
+          description: Name of the new branch to create and push
+          example: backup/2026-03-05-auto-backup
+      additionalProperties: false
+
+    BranchListResponse:
+      type: object
+      required:
+        - branches
+        - current
+      properties:
+        branches:
+          type: array
+          items:
+            type: string
+          description: List of all local branch names
+        current:
+          type: string
+          description: Name of the currently checked-out branch
+        remoteBranches:
+          type: array
+          items:
+            type: string
+          description: List of remote-tracking branches (e.g., origin/main)
+      additionalProperties: false
+
+    GitActionResult:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+          description: Whether the operation succeeded
+        message:
+          type: string
+          description: Human-readable result message
+        action:
+          type: string
+          enum:
+            - pushed_to_main
+            - pushed_to_new_branch
+            - conflict_detected
+            - no_remote
+            - error
+          description: Category of the result
+        branchName:
+          type: string
+          description: Branch that was pushed or created
+        commitHash:
+          type: string
+          description: Full commit hash if commit was created
+        errorDetails:
+          type: string
+          description: Detailed error output (stderr) if available
+      additionalProperties: false
+
+    ProjectStatus:
+      allOf:
+        - $ref: '#/components/schemas/Project'
+        - type: object
+          required:
+            - name
+            - fullPath
+            - fileCount
+            - folderSize
+            - isGitRepo
+            - statusLabel
+      description: Combined project metadata and Git status
+
+    Project:
+      type: object
+      required:
+        - name
+        - fullPath
+        - fileCount
+        - folderSize
+        - isGitRepo
+        - statusLabel
+      properties:
+        name:
+          type: string
+          description: Folder name
+          example: my-app
+        fullPath:
+          type: string
+          description: Absolute path to project root
+          example: /home/user/projects/my-app
+        fileCount:
+          type: integer
+          minimum: 0
+          description: Total number of files (excluding .git and node_modules)
+          example: 1247
+        folderSize:
+          type: integer
+          minimum: 0
+          description: Total size in bytes
+          example: 52428800
+        hasNodeModules:
+          type: boolean
+          description: Whether node_modules directory exists
+        nodeModulesSize:
+          type: integer
+          minimum: 0
+          description: Size of node_modules in bytes (0 if absent)
+          example: 83886080
+        lastModified:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of most recently modified file
+          example: 2026-03-05T14:32:18.000Z
+        isGitRepo:
+          type: boolean
+          description: True if .git directory exists
+        gitStatus:
+          $ref: '#/components/schemas/GitStatus'
+        statusLabel:
+          type: string
+          enum:
+            - CLEAN
+            - DIRTY
+            - CONFLICT
+            - NO_REMOTE
+            - NOT_A_REPO
+          description: Overall status derived from gitStatus
+
+    GitStatus:
+      type: object
+      required:
+        - currentBranch
+        - branches
+        - aheadCount
+        - behindCount
+        - trackedChanges
+        - untrackedCount
+        - hasConflicts
+        - commitCount
+        - hasRemote
+      properties:
+        currentBranch:
+          type: string
+          description: Currently checked-out branch name
+          example: main
+        branches:
+          type: array
+          items:
+            type: string
+          description: All local branch names
+        remoteBranches:
+          type: array
+          items:
+            type: string
+          description: Remote-tracking branches (origin/branch-name format)
+        aheadCount:
+          type: integer
+          minimum: 0
+          description: Commits local branch is ahead of upstream
+        behindCount:
+          type: integer
+          minimum: 0
+          description: Commits local branch is behind upstream
+        trackedChanges:
+          type: integer
+          minimum: 0
+          description: Count of modified, added, or deleted tracked files
+        untrackedCount:
+          type: integer
+          minimum: 0
+          description: Number of untracked files
+        hasConflicts:
+          type: boolean
+          description: True if merge conflicts exist
+        commitCount:
+          type: integer
+          minimum: 0
+          description: Total commits on current branch
+        lastCommitMessage:
+          type: string
+          description: Subject line of most recent commit
+          example: chore: update dependencies
+        hasRemote:
+          type: boolean
+          description: True if origin remote is configured
+        remoteUrl:
+          type: string
+          nullable: true
+          description: URL of the origin remote
+        changedFiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangedFile'
+          description: Detailed list of file changes with status codes
+
+    ChangedFile:
+      type: object
+      required:
+        - path
+        - status
+      properties:
+        path:
+          type: string
+          description: Path relative to repository root
+          example: src/components/Button.svelte
+        status:
+          type: string
+          description: Single-letter status code (1=M, 2=A, 3=D, 4=R, 5=Type, ?=U, u=Unmerged)
+          example: M
+        statusText:
+          type: string
+          description: Human-readable status
+          example: Modified
+
+  responses:
+    BadRequest:
+      description: Invalid request (e.g., path not found, not a directory)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    InternalError:
+      description: Server error during operation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error type/code
+          example: PathNotFound
+        message:
+          type: string
+          description: Human-readable error message
+          example: The specified directory does not exist
+        details:
+          type: string
+          nullable: true
+          description: Additional debug information (stderr, stack trace)
