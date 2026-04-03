@@ -17,8 +17,8 @@
 
 **Purpose**: Dependency additions for both features
 
-- [ ] T001 [P] Add `ws` and `@types/ws` to package.json for WebSocket support
-- [ ] T002 [P] Verify `bun:sqlite` availability in Bun runtime (built-in, no install needed)
+- [x] T001 [P] Add `ws` and `@types/ws` to package.json for WebSocket support
+- [x] T002 [P] Verify `bun:sqlite` availability in Bun runtime (built-in, no install needed)
 
 ---
 
@@ -28,12 +28,14 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T003 Create `src/server/monitor/` directory structure
-- [ ] T004 [P] Implement `RepoWatcher.ts` — `fs.watch` wrapper for `.git/refs/heads/`, `.git/refs/remotes/`, `.git/HEAD`, `.git/config` with 200ms debounce
-- [ ] T005 Implement `MonitorService.ts` — singleton with `watchProject()`, `unwatchProject()`, `getQuickStatus()`, `broadcastToClients()`, WebSocket and SSE client management
-- [ ] T006 [P] Implement `src/server/sessions.ts` — SQLite read functions: `getSessionSummaries()`, `getSessionTimeline()`, `getSessionStats()`, `searchSessions()` using `bun:sqlite`
-- [ ] T007 Add WebSocket server setup and upgrade handler to `src/server/index.ts`
-- [ ] T008 [P] Add REST endpoints stubs: `/api/monitor/*`, `/api/scan-live`, `/api/sessions/*`, `/api/sessions/search`
+- [x] T003 Create `src/server/monitor/` directory structure
+- [x] T004 [P] Implement `RepoWatcher.ts` — `fs.watch` wrapper for `.git/refs/heads/`, `.git/refs/remotes/`, `.git/HEAD`, `.git/config` with 200ms debounce
+- [x] T005 Implement `MonitorService.ts` — singleton with `watchProject()`, `unwatchProject()`, `getQuickStatus()`, `broadcastToClients()`, WebSocket and SSE client management
+- [x] T006 [P] Implement `src/server/sessions.ts` — SQLite read functions: `getSessionSummaries()`, `getSessionTimeline()`, `getSessionStats()`, `searchSessions()` using `bun:sqlite`
+- [x] T007 Add WebSocket server setup and upgrade handler to `src/server/index.ts`
+- [x] T008 [P] Add REST endpoints stubs: `/api/monitor/*`, `/api/scan-live`, `/api/sessions/*`, `/api/sessions/search`
+
+**Checkpoint**: Foundation ready — user story implementation can now begin in parallel ✅
 
 **Checkpoint**: Foundation ready — user story implementation can now begin in parallel
 
@@ -53,12 +55,12 @@
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implement `POST /api/monitor/watch` endpoint — accepts `{path, name}`, calls `monitor.watchProject()` (in `src/server/index.ts`)
-- [ ] T013 [US1] Implement `POST /api/monitor/unwatch` endpoint — accepts `{path}`, calls `monitor.unwatchProject()` (in `src/server/index.ts`)
-- [ ] T014 [US1] Implement `POST /api/monitor/quick-status` endpoint — lightweight ahead/behind check via `git rev-list --left-right --count` (in `src/server/index.ts`)
-- [ ] T015 [US1] Implement `POST /api/scan-live` endpoint — scans directory, starts watching all discovered git repos (in `src/server/index.ts`)
-- [ ] T016 [US1] Wire `watchProject()` calls into existing `scanProjectsStream` callback so scanned repos auto-enter watch mode (in `src/server/index.ts`)
-- [ ] T017 [US1] Add `MonitorService` cleanup on server shutdown (graceful close of all watchers) (in `src/server/index.ts`)
+- [x] T012 [US1] Implement `POST /api/monitor/watch` endpoint — accepts `{path, name}`, calls `monitor.watchProject()` (in `src/server/index.ts`)
+- [x] T013 [US1] Implement `POST /api/monitor/unwatch` endpoint — accepts `{path}`, calls `monitor.unwatchProject()` (in `src/server/index.ts`)
+- [x] T014 [US1] Implement `POST /api/monitor/quick-status` endpoint — lightweight ahead/behind check via `git rev-list --left-right --count` (in `src/server/index.ts`)
+- [x] T015 [US1] Implement `POST /api/scan-live` endpoint — scans directory, starts watching all discovered git repos (in `src/server/index.ts`)
+- [x] T016 [US1] Wire `watchProject()` calls into existing `scanProjectsStream` callback so scanned repos auto-enter watch mode (in `src/frontend/src/routes/App.svelte` via `liveUpdates.ts`)
+- [x] T017 [US1] Add `MonitorService` cleanup on server shutdown (graceful close of all watchers) (in `src/server/index.ts` — SIGINT/SIGTERM handlers added)
 
 **Checkpoint**: At this point, WebSocket clients receive `status_update` messages when watched repos change. US1 is independently testable via curl/wscat.
 

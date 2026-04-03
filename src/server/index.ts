@@ -1032,6 +1032,25 @@ if (import.meta.main) {
   });
 
   console.log(`WebSocket server available on ws://localhost:${port}/ws`);
+
+  // Graceful shutdown — close all watchers and WebSocket server
+  process.on('SIGINT', () => {
+    console.log('[Monitor] Shutting down all repo watchers...');
+    monitor.stopAll();
+    wss.close(() => {
+      console.log('[WS] WebSocket server closed');
+      process.exit(0);
+    });
+  });
+
+  process.on('SIGTERM', () => {
+    console.log('[Monitor] Shutting down all repo watchers...');
+    monitor.stopAll();
+    wss.close(() => {
+      console.log('[WS] WebSocket server closed');
+      process.exit(0);
+    });
+  });
 }
 
 export { app, detectProjectStatus, scanProjects };
