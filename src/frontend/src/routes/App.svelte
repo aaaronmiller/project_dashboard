@@ -187,7 +187,7 @@
 </script>
 
 <main class="min-h-screen p-4">
-  <div class="max-w-[98vw] mx-auto">
+  <div class="main-container">
     <header class="page-header">
       <div class="header-top">
         <div class="header-left">
@@ -211,6 +211,7 @@
           id="tab-projects"
           class:active={activeTab === 'projects'}
           onclick={() => activeTab = 'projects'}
+          onkeydown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); activeTab = activeTab === 'projects' ? 'sessions' : 'projects'; requestAnimationFrame(() => updateTabIndicator()); } }}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
@@ -225,6 +226,7 @@
           id="tab-sessions"
           class:active={activeTab === 'sessions'}
           onclick={() => activeTab = 'sessions'}
+          onkeydown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); activeTab = activeTab === 'projects' ? 'sessions' : 'projects'; requestAnimationFrame(() => updateTabIndicator()); } }}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>
@@ -260,28 +262,28 @@
           <table class="project-table">
             <thead>
               <tr>
-                <th class="w-[200px]" onclick={() => setSort('name')} class:sorted={sortKey === 'name'} aria-sort={sortKey === 'name' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by project name">
+                <th class="w-[200px]" onclick={() => setSort('name')} class:sorted={sortKey === 'name'} aria-sort={sortKey === 'name' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by project name" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('name'); } }}>
                   Project <span class="sort-arrow">{sortArrow('name')}</span>
                 </th>
-                <th class="w-[100px]" onclick={() => setSort('status')} class:sorted={sortKey === 'status'} aria-sort={sortKey === 'status' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by status">
+                <th class="w-[100px]" onclick={() => setSort('status')} class:sorted={sortKey === 'status'} aria-sort={sortKey === 'status' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by status" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('status'); } }}>
                   Status <span class="sort-arrow">{sortArrow('status')}</span>
                 </th>
-                <th class="w-[100px]" onclick={() => setSort('branch')} class:sorted={sortKey === 'branch'} aria-sort={sortKey === 'branch' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by branch">
+                <th class="w-[100px]" onclick={() => setSort('branch')} class:sorted={sortKey === 'branch'} aria-sort={sortKey === 'branch' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by branch" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('branch'); } }}>
                   Branch <span class="sort-arrow">{sortArrow('branch')}</span>
                 </th>
-                <th class="w-[60px] text-center" onclick={() => setSort('ahead')} class:sorted={sortKey === 'ahead'} aria-sort={sortKey === 'ahead' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by commits ahead">
+                <th class="w-[60px] text-center" onclick={() => setSort('ahead')} class:sorted={sortKey === 'ahead'} aria-sort={sortKey === 'ahead' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by commits ahead" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('ahead'); } }}>
                   Ahead <span class="sort-arrow">{sortArrow('ahead')}</span>
                 </th>
-                <th class="w-[60px] text-center" onclick={() => setSort('behind')} class:sorted={sortKey === 'behind'} aria-sort={sortKey === 'behind' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by commits behind">
+                <th class="w-[60px] text-center" onclick={() => setSort('behind')} class:sorted={sortKey === 'behind'} aria-sort={sortKey === 'behind' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by commits behind" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('behind'); } }}>
                   Behind <span class="sort-arrow">{sortArrow('behind')}</span>
                 </th>
-                <th class="w-[70px] text-center" onclick={() => setSort('changes')} class:sorted={sortKey === 'changes'} aria-sort={sortKey === 'changes' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by change count">
+                <th class="w-[70px] text-center" onclick={() => setSort('changes')} class:sorted={sortKey === 'changes'} aria-sort={sortKey === 'changes' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by change count" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('changes'); } }}>
                   Changes <span class="sort-arrow">{sortArrow('changes')}</span>
                 </th>
-                <th class="w-[90px]" onclick={() => setSort('modified')} class:sorted={sortKey === 'modified'} aria-sort={sortKey === 'modified' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by last modified date">
+                <th class="w-[90px]" onclick={() => setSort('modified')} class:sorted={sortKey === 'modified'} aria-sort={sortKey === 'modified' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by last modified date" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('modified'); } }}>
                   Modified <span class="sort-arrow">{sortArrow('modified')}</span>
                 </th>
-                <th class="w-[80px]" onclick={() => setSort('size')} class:sorted={sortKey === 'size'} aria-sort={sortKey === 'size' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by folder size">
+                <th class="w-[80px]" onclick={() => setSort('size')} class:sorted={sortKey === 'size'} aria-sort={sortKey === 'size' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by folder size" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort('size'); } }}>
                   Size <span class="sort-arrow">{sortArrow('size')}</span>
                 </th>
                 <th class="w-[180px]">Actions</th>

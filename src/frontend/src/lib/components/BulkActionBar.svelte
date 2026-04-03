@@ -70,7 +70,7 @@
 
     {#if isFetching || isPushing}
       <div class="progress-bar">
-        <div class="progress-fill" style="width: {progress}%"></div>
+        <div class="progress-fill" style="transform: scaleX({progress / 100}); transform-origin: left;"></div>
       </div>
     {/if}
   </div>
@@ -108,13 +108,10 @@
 
   .progress-bar { margin-top: 10px; height: 3px; background: var(--color-border); border-radius: 9999px; overflow: hidden; }
   .progress-fill {
-    height: 100%; background: linear-gradient(90deg, var(--color-primary), #a78bfa);
-    border-radius: 9999px; transition: width 0.3s ease; position: relative; overflow: hidden;
-  }
-  .progress-fill::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    animation: shimmer 1.5s ease-in-out infinite;
+    height: 100%; width: 100%; background: linear-gradient(90deg, var(--color-primary), #a78bfa);
+    border-radius: 9999px; transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
   @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
