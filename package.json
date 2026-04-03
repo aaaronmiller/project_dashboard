@@ -18,6 +18,7 @@
   "dependencies": {
     "@hono/node-server": "^1.10.0",
     "@types/ws": "^8.18.1",
+    "cli-color": "^2.0.4",
     "hono": "^4.6.3",
     "svelte": "^5.4.0",
     "ws": "^8.20.0"
@@ -27,6 +28,7 @@
     "@tailwindcss/vite": "^4.0.0",
     "@testing-library/svelte": "^5.2.0",
     "@types/bun": "^1.0.0",
+    "@types/cli-color": "^2.0.6",
     "@types/node": "^20.0.0",
     "concurrently": "^9.2.1",
     "jsdom": "^24.0.0",

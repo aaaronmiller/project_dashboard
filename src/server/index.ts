@@ -41,6 +41,7 @@ if (isDev) {
 app.use('*', errorHandler);
 
 function logAudit(action: string, projectPath: string, outcome: 'started' | 'success' | 'error', details?: Record<string, unknown>) {
+  // Structured JSON log for machine parsing
   console.info(
     JSON.stringify({
       timestamp: new Date().toISOString(),
@@ -1007,14 +1008,28 @@ app.get('/*', async (c) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
-const wsPort = Number(process.env.WS_PORT) || port + 1;
 
 if (import.meta.main) {
-  if (isDev) {
-    console.log(`ProjectRadar starting in DEV mode on http://localhost:${port}`);
-  } else {
-    console.log(`ProjectRadar starting in PROD mode on http://localhost:${port}`);
-  }
+  // Import CLI styling
+  import('cli-color').then((clc) => {
+    // Banner
+    const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
+    const banner = [
+      clc.bold(clc.cyan('  󰊢  ProjectRadar')),
+      dim('  Git project monitoring & session history'),
+      '',
+      `  ${clc.bold(clc.green('✓'))}  ${dim('Mode:')}       ${isDev ? clc.yellow('Development') : clc.green('Production')}`,
+      `  ${clc.bold(clc.green('✓'))}  ${dim('HTTP:')}       ${clc.cyan(`http://localhost:${port}`)}`,
+      `  ${clc.bold(clc.green('✓'))}  ${dim('WebSocket:')}  ${clc.cyan(`ws://localhost:${port}/ws`)}`,
+      `  ${clc.bold(clc.green('✓'))}  ${dim('PID:')}        ${process.pid}`,
+      '',
+      dim('  Press Ctrl+C to stop'),
+    ].join('\n');
+    console.log(banner);
+  }).catch(() => {
+    // Fallback if cli-color not available
+    console.log(`ProjectRadar starting${isDev ? ' (DEV)' : ''} on http://localhost:${port}`);
+  });
 
   const server = serve({
     fetch: app.fetch,
@@ -1031,23 +1046,21 @@ if (import.meta.main) {
     }
   });
 
-  console.log(`WebSocket server available on ws://localhost:${port}/ws`);
-
   // Graceful shutdown — close all watchers and WebSocket server
   process.on('SIGINT', () => {
-    console.log('[Monitor] Shutting down all repo watchers...');
+    console.log('\n  ⏳ Shutting down repo watchers...');
     monitor.stopAll();
     wss.close(() => {
-      console.log('[WS] WebSocket server closed');
+      console.log('  ✓ WebSocket server closed');
       process.exit(0);
     });
   });
 
   process.on('SIGTERM', () => {
-    console.log('[Monitor] Shutting down all repo watchers...');
+    console.log('\n  ⏳ Shutting down repo watchers...');
     monitor.stopAll();
     wss.close(() => {
-      console.log('[WS] WebSocket server closed');
+      console.log('  ✓ WebSocket server closed');
       process.exit(0);
     });
   });
