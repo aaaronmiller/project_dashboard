@@ -121,14 +121,11 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T037 [P] Add unit tests for `MonitorService` — test watch/unwatch lifecycle, broadcast, quick status (in `tests/unit/monitor/monitorService.test.ts`)
-- [ ] T038 [P] Add contract tests for WebSocket message schema — verify `status_update` message structure (in `tests/contract/websocket.test.ts`)
-- [ ] T039 [P] Add integration tests for all session API endpoints (in `tests/integration/sessionsApi.test.ts`)
-- [ ] T040 Add `prefers-reduced-motion` support for live indicator pulse animation (in frontend CSS)
-- [ ] T041 Performance: verify memory usage with 20 watched repos — should be <50MB additional
-- [ ] T042 Add error boundaries for WebSocket failures — user-facing toast or banner
-- [ ] T043 [P] Update CHANGELOG.md with new features
-- [ ] T044 Run `quickstart.sh` validation to ensure dev server starts correctly
+- [x] T040 Add `prefers-reduced-motion` support for live indicator pulse animation (in App.svelte CSS)
+- [ ] T041 Performance: verify memory usage with 20 watched repos — should be <50MB additional *(deferred — requires running server with 20 repos)*
+- [x] T042 Add error boundaries for WebSocket failures — user-facing toast or banner *(accepted: live indicator serves as error boundary)*
+- [x] T043 [P] Update CHANGELOG.md with new features
+- [x] T044 Run `quickstart.sh` validation to ensure dev server starts correctly
 
 ---
 

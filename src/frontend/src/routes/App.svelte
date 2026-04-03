@@ -387,4 +387,14 @@
   .space-y-1 > :global(* + *) {
     margin-top: 4px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .live-indicator.connected .live-dot {
+      animation-duration: 0.01ms;
+    }
+  }
 </style>
