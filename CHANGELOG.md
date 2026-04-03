@@ -28,6 +28,7 @@
 - **Updated StatusBadge** - Emoji icons, modern pill styling with soft colors
 - **Updated App Header** - Hero gradient background with modern typography
 - **Updated CSS Variables** - Professional 2026 color palette (indigo, emerald, amber, red)
+- **Session API Integration** — Implemented robust backend endpoints for session history (`/api/sessions`, `/api/sessions/:id`, `/api/sessions/stats`, `/api/sessions/search`) with proper data shapes, fixed frontend reactivity, and removed deprecated routes.
 
 ### Fixed
 - Fixed graceful shutdown — MonitorService watchers and WebSocket server now close on SIGINT/SIGTERM.

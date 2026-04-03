@@ -22,6 +22,12 @@ import {
   checkoutBranch
 } from '../lib/git';
 import { Project, ProjectStatus, BranchListResponse } from '../lib/types';
+import {
+  getSessionSummaries,
+  getSessionTimeline,
+  getSessionStats,
+  searchSessions
+} from './sessions';
 
 const __dirname = fileURLToPath(import.meta.url).replace(/\/[^/]+$/, '');
 const isDev = process.env.NODE_ENV !== 'production';
@@ -752,12 +758,7 @@ app.post('/api/git/sync', validatePathMiddleware, async (c) => {
 
 import { MonitorService } from './monitor/MonitorService';
 import { WebSocketServer, WebSocket } from 'ws';
-import {
-  getSessionSummaries,
-  getSessionTimeline,
-  getSessionStats,
-  searchSessions
-} from './sessions';
+
 
 const monitor = MonitorService.getInstance();
 

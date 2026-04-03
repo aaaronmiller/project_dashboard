@@ -57,6 +57,35 @@ export interface ScanRequest {
   path: string;
 }
 
+export interface SessionPrompt {
+  id: number;
+  timestamp: string;
+  agent: string;
+  prompt: string;
+  response?: string;
+  project?: string;
+  sessionId?: string;
+  frustrationScore?: number;
+  isFrustrated?: boolean;
+}
+
+export interface SessionSummary {
+  agent: string;
+  totalPrompts: number;
+  frustratedPrompts: number;
+  avgFrustrationScore: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface SessionStats {
+  totalSessions: number;
+  totalPrompts: number;
+  frustratedPrompts: number;
+  topCommands: Array<{ command: string; count: number }>;
+  frustrationPatterns: Array<{ pattern: string; count: number }>;
+}
+
 // Frontend-specific store types (not part of API contract)
 export interface ProjectStore extends Project {
   isExpanded?: boolean;
