@@ -9,7 +9,7 @@
     prompt_count: number;
     first_seen: string;
     last_seen: string;
-    project_path: string;
+    project_path: string | null;
     frustration_count: number;
     avg_tokens: number;
   }
@@ -20,7 +20,7 @@
     prompt: string;
     timestamp: string;
     session_id: string;
-    project_path: string;
+    project_path: string | null;
     token_estimate: number;
     file_path: string | null;
     frustration_patterns: string[] | null;
@@ -35,7 +35,7 @@
     total_prompts: number;
     total_frustrations: number;
     tool_stats: { tool: string; count: number; frustration_rate: number }[];
-    projects: { path: string; session_count: number }[];
+    projects: string[];
   }
 
   interface SessionsResponse {
@@ -55,7 +55,7 @@
   let selectedSession = $state<SessionDetail | null>(null);
   let stats = $state<StatsResponse | null>(null);
   let searchQuery = $state('');
-  let searchResults = $state<Session[]>([]);
+  let searchResults = $state<(Session & { id?: number; prompt?: string; file_path?: string | null })[]>([]);
   let isSearching = $state(false);
   let isLoading = $state(true);
   let isDetailLoading = $state(false);
@@ -985,7 +985,7 @@
                       </span>
                     </td>
                     <td>
-                      <span class="project-path" title={session.project_path}>
+                      <span class="project-path" title={session.project_path ?? "Unknown project"}>
                         {shortenPath(session.project_path)}
                       </span>
                     </td>
@@ -1099,7 +1099,7 @@
           <div class="detail-meta">
             <div class="detail-meta-item">
               <span class="detail-meta-label">Project</span>
-              <span class="detail-meta-value" style="font-size: 0.8rem;" title={selectedSession.project_path}>
+              <span class="detail-meta-value" style="font-size: 0.8rem;" title={selectedSession.project_path ?? "Unknown project"}>
                 {shortenPath(selectedSession.project_path)}
               </span>
             </div>

@@ -64,7 +64,7 @@ export function getSessionSummaries(limit = 50, offset = 0, tool?: string): Sess
       MAX(up.timestamp) as last_seen,
       MAX(up.project_path) as project_path,
       COALESCE(SUM(CASE WHEN ff.id IS NOT NULL THEN 1 ELSE 0 END), 0) as frustration_count,
-      COALESCE(AVG(up.token_estimate), 0) as avg_tokens
+      COALESCE(AVG(up.token_estimate), 0) as avg_token_size
     FROM user_prompts up
     LEFT JOIN frustration_flags ff ON up.id = ff.prompt_id
     ${toolFilter}
@@ -81,7 +81,7 @@ export function getSessionSummaries(limit = 50, offset = 0, tool?: string): Sess
     last_seen: r.last_seen,
     project_path: r.project_path,
     frustration_count: r.frustration_count,
-    avg_tokens: Math.round(r.avg_tokens)
+    avg_tokens: Math.round(r.avg_token_size)
   }));
 }
 
@@ -169,10 +169,19 @@ export function getSessionStats(): Record<string, any> {
   const db = getDb();
 
   const toolStats = db.query(`
-    SELECT tool, total_prompts, frustrated_count, avg_tokens, last_updated
+    SELECT tool, total_prompts, frustrated_count, avg_token_size, last_updated
     FROM tool_behavior_stats
     ORDER BY total_prompts DESC
   `).all() as any[];
+
+  // Transform to frontend-expected shape: { tool, count, frustration_rate }
+  const transformedToolStats = toolStats.map((t: any) => ({
+    tool: t.tool,
+    count: t.total_prompts,
+    frustration_rate: t.total_prompts > 0
+      ? parseFloat(((t.frustrated_count / t.total_prompts) * 100).toFixed(1))
+      : 0
+  }));
 
   const totalSessions = db.query(`
     SELECT COUNT(DISTINCT session_id) as count FROM user_prompts
@@ -194,7 +203,7 @@ export function getSessionStats(): Record<string, any> {
     total_sessions: totalSessions.count,
     total_prompts: totalPrompts.count,
     total_frustrations: totalFrustrations.count,
-    tool_stats: toolStats,
+    tool_stats: transformedToolStats,
     projects: projectsList.map(p => p.project_path).filter(Boolean)
   };
 }
