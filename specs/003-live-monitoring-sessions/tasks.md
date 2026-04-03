@@ -80,15 +80,15 @@
 
 ### Implementation for User Story 2
 
-- [ ] T021 [P] [US2] Implement `GET /api/sessions` endpoint — paginated session summaries with optional `?tool=` filter (in `src/server/index.ts`)
-- [ ] T022 [P] [US2] Implement `GET /api/sessions/:sessionId` endpoint — full timeline with prompts and frustration flags (in `src/server/index.ts`)
-- [ ] T023 [P] [US2] Implement `GET /api/sessions/stats` endpoint — aggregate statistics (in `src/server/index.ts`)
-- [ ] T024 [P] [US2] Implement `GET /api/sessions/search?q=` endpoint — full-text prompt search (in `src/server/index.ts`)
-- [ ] T025 [US2] Handle missing database gracefully — return `{ sessions: [], warning }` instead of 500 (in `src/server/sessions.ts`)
-- [ ] T026 [US2] Create `SessionHistory.svelte` component with: stats cards, sessions table, session detail timeline view, search bar, pagination (in `src/frontend/src/lib/components/SessionHistory.svelte`)
-- [ ] T027 [US2] Wire SessionHistory to API calls with loading states, error handling, empty states (in `src/frontend/src/lib/components/SessionHistory.svelte`)
-- [ ] T028 [US2] Add tool badges (claude=blue, hermes=amber, qwen=green) with color-coded styling (in `src/frontend/src/lib/components/SessionHistory.svelte`)
-- [ ] T029 [US2] Add frustration flag indicators — warning icons on table rows and timeline entries (in `src/frontend/src/lib/components/SessionHistory.svelte`)
+- [x] T021 [P] [US2] Implement `GET /api/sessions` endpoint — paginated session summaries with optional `?tool=` filter (in `src/server/index.ts`)
+- [x] T022 [P] [US2] Implement `GET /api/sessions/:sessionId` endpoint — full timeline with prompts and frustration flags (in `src/server/index.ts`)
+- [x] T023 [P] [US2] Implement `GET /api/sessions/stats` endpoint — aggregate statistics (in `src/server/index.ts`)
+- [x] T024 [P] [US2] Implement `GET /api/sessions/search?q=` endpoint — full-text prompt search (in `src/server/index.ts`)
+- [x] T025 [US2] Handle missing database gracefully — return `{ sessions: [], warning }` instead of 500 (in `src/server/index.ts` endpoint handler)
+- [x] T026 [US2] Create `SessionHistory.svelte` component with: stats cards, sessions table, session detail timeline view, search bar, pagination
+- [x] T027 [US2] Wire SessionHistory to API calls with loading states, error handling, empty states
+- [x] T028 [US2] Add tool badges (claude=blue, hermes=amber, qwen=green) with color-coded styling
+- [x] T029 [US2] Add frustration flag indicators — warning icons on table rows and timeline entries
 
 **Checkpoint**: Sessions tab is fully functional. User can browse, search, and drill into session timelines. US1 and US2 are both independently working.
 
@@ -106,12 +106,12 @@
 
 ### Implementation for User Story 3
 
-- [ ] T031 [P] [US3] Create `liveUpdates.ts` — WebSocket client store with `startLiveUpdates()`, `stopLiveUpdates()`, `watchProject()`, `unwatchProject()`, auto-reconnect with 3s backoff (in `src/frontend/src/lib/liveUpdates.ts`)
-- [ ] T032 [US3] Add `SessionHistory` import and tab navigation to `App.svelte` — `activeTab` state, tab buttons, conditional rendering (in `src/frontend/src/routes/App.svelte`)
-- [ ] T033 [US3] Add live connection indicator to header — green dot when connected, grey when offline, pulse animation (in `src/frontend/src/routes/App.svelte`)
-- [ ] T034 [US3] Add `onMount`/`onDestroy` lifecycle — start WebSocket on mount, clean up on destroy (in `src/frontend/src/routes/App.svelte`)
-- [ ] T035 [US3] Add tab bar styling — tab buttons with active state, hover effects, smooth transitions (in `src/frontend/src/routes/App.svelte`)
-- [ ] T036 [US3] Wire `watchProject()` calls to scan callback — auto-watch each discovered git repo during scan (in `src/frontend/src/routes/App.svelte`)
+- [x] T031 [P] [US3] Create `liveUpdates.ts` — WebSocket client store with `startLiveUpdates()`, `stopLiveUpdates()`, `watchProject()`, `unwatchProject()`, auto-reconnect with 3s backoff
+- [x] T032 [US3] Add `SessionHistory` import and tab navigation to `App.svelte` — `activeTab` state, tab buttons, conditional rendering
+- [x] T033 [US3] Add live connection indicator to header — green dot when connected, grey when offline, pulse animation
+- [x] T034 [US3] Add `onMount`/`onDestroy` lifecycle — start WebSocket on mount, clean up on destroy
+- [x] T035 [US3] Add tab bar styling — tab buttons with active state, hover effects, smooth transitions
+- [x] T036 [US3] Wire `watchProject()` calls to scan callback — auto-watch each discovered git repo during scan
 
 **Checkpoint**: All three user stories are independently functional. Full feature set is complete.
 
