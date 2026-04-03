@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 :root {
@@ -38,7 +38,7 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--color-bg);
   color: var(--color-text);
   line-height: 1.5;
@@ -56,10 +56,13 @@ body {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .project-table thead th {
-  background: var(--color-surface);
+  background: rgba(18, 18, 26, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
   padding: 8px 12px;
   text-align: left;
@@ -164,8 +167,12 @@ body {
   cursor: pointer;
   transition: all 0.15s ease;
   border: none;
-  outline: none;
   white-space: nowrap;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
@@ -241,8 +248,14 @@ body {
   width: 100%;
 }
 
+.input:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .input:focus {
-  outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 2px var(--color-primary-soft);
 }
@@ -401,4 +414,36 @@ body {
 @keyframes shimmer {
   0% { background-position: -200px 0; }
   100% { background-position: 200px 0; }
+}
+
+/* Print */
+@media print {
+  .bulk-action-bar, .path-bar, .btn, .tab-bar, .live-indicator, .popover, .popover-backdrop {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .project-table thead th {
+    background: #fff;
+    backdrop-filter: none;
+    border-bottom: 2px solid #000;
+    color: #000;
+  }
+  .project-table tbody tr {
+    page-break-inside: avoid;
+  }
+  .project-table tbody td,
+  .project-table tbody th {
+    border-bottom: 1px solid #ccc;
+  }
+  .page-header {
+    background: none;
+    border: none;
+  }
+  .page-header h1 {
+    -webkit-text-fill-color: #000;
+    background: none;
+  }
 }

@@ -39,7 +39,7 @@
 </script>
 
 {#if projects.length > 0}
-  <div class="bulk-action-bar" class:visible>
+  <div class="bulk-action-bar visible">
     <div class="bar-content">
       <div class="bar-left">
         <span class="bar-count">{projects.length} projects</span>

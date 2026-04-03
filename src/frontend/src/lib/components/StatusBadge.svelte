@@ -8,23 +8,44 @@
   let { status }: Props = $props();
 
   type StatusConfig = {
-    emoji: string;
+    icon: string;
     label: string;
   };
 
+  // SVG path data for each status — 16x16 viewBox, consistent 1.5px stroke
   const statusMap: Record<ProjectStatus, StatusConfig> = {
-    CLEAN: { emoji: '✓', label: 'Clean' },
-    DIRTY: { emoji: '✎', label: 'Changes' },
-    CONFLICT: { emoji: '⚡', label: 'Conflict' },
-    NO_REMOTE: { emoji: '◎', label: 'No Remote' },
-    NOT_A_REPO: { emoji: '◌', label: 'Not a Repo' }
+    CLEAN: {
+      label: 'Clean',
+      icon: '<path d="M5 8.5l2.5 2.5 5-5.5" />'
+    },
+    DIRTY: {
+      label: 'Changes',
+      icon: '<path d="M12 3l1 1-8.5 8.5a1 1 0 0 1-.7.3H3v-.8a1 1 0 0 1 .3-.7L12 3z" /><path d="M10 5l3 3" />'
+    },
+    CONFLICT: {
+      label: 'Conflict',
+      icon: '<path d="M8 2l6.5 12h-13L8 2z" /><line x1="8" y1="8" x2="8" y2="10" /><circle cx="8" cy="12.5" r="0.5" fill="currentColor" />'
+    },
+    NO_REMOTE: {
+      label: 'No Remote',
+      icon: '<circle cx="8" cy="8" r="5.5" /><circle cx="8" cy="8" r="2" /><line x1="8" y1="2.5" x2="8" y2="4.5" /><line x1="8" y1="11.5" x2="8" y2="13.5" /><line x1="2.5" y1="8" x2="4.5" y2="8" /><line x1="11.5" y1="8" x2="13.5" y2="8" />'
+    },
+    NOT_A_REPO: {
+      label: 'Not a Repo',
+      icon: '<circle cx="8" cy="8" r="5.5" stroke-dasharray="3 2" />'
+    }
   };
 
   let config = $derived(statusMap[status]);
 </script>
 
 <span class="status-badge" class:status-conflict={status === 'CONFLICT'}>
-  <span class="status-emoji" aria-hidden="true">{config.emoji}</span>
+  <span class="status-icon" aria-hidden="true">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      {@html config.icon}
+    </svg>
+  </span>
   <span class="status-label">{config.label}</span>
 </span>
 
@@ -35,7 +56,8 @@
     background: var(--color-gray-bg); color: var(--color-gray);
     border: 1px solid var(--color-gray-border); transition: all 0.15s ease;
   }
-  .status-emoji { font-size: 10px; line-height: 1; }
+  .status-icon { display: flex; align-items: center; justify-content: center; }
+  .status-icon svg { width: 14px; height: 14px; }
   .status-label { white-space: nowrap; }
 
   .status-badge:global(.status-clean) {

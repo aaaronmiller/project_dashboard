@@ -12,6 +12,8 @@
 
   type TabKey = 'projects' | 'sessions';
   let activeTab = $state<TabKey>('projects');
+  let tabIndicatorLeft = $state(0);
+  let tabIndicatorWidth = $state(0);
 
   let isLoading = false;
   let error: string | null = null;
@@ -84,19 +86,34 @@
     }
     // Start live WebSocket connection
     startLiveUpdates();
+    // Position tab indicator after DOM ready
+    requestAnimationFrame(() => updateTabIndicator());
   });
 
   onDestroy(() => {
     stopLiveUpdates();
   });
 
-  // Sync live connection state
+  // Sync live connection state + tab indicator
   $effect(() => {
     const unsub = liveStore.subscribe(s => {
       isLive = s.connected;
     });
+    // Update tab indicator on tab change
+    requestAnimationFrame(() => updateTabIndicator());
     return unsub;
   });
+
+  function updateTabIndicator() {
+    const activeBtn = document.querySelector('.tab-btn.active');
+    if (activeBtn) {
+      const rect = activeBtn.getBoundingClientRect();
+      const parent = activeBtn.parentElement!;
+      const parentRect = parent.getBoundingClientRect();
+      tabIndicatorLeft = rect.left - parentRect.left;
+      tabIndicatorWidth = rect.width;
+    }
+  }
 
   async function handleScan(path: string) {
     isLoading = true;
@@ -169,7 +186,7 @@
   }
 </script>
 
-<div class="min-h-screen p-4">
+<main class="min-h-screen p-4">
   <div class="max-w-[98vw] mx-auto">
     <header class="page-header">
       <div class="header-top">
@@ -178,16 +195,20 @@
           <p>{$projectStore.length} projects {currentPath ? `in ${currentPath}` : ''}</p>
         </div>
         <div class="header-right">
-          <span class="live-indicator" class:connected={isLive}>
-            <span class="live-dot"></span>
+          <span class="live-indicator" class:connected={isLive} aria-label="Live connection status: {isLive ? 'Connected' : 'Offline'}">
+            <span class="live-dot" aria-hidden="true"></span>
             {isLive ? 'Live' : 'Offline'}
           </span>
         </div>
       </div>
 
-      <nav class="tab-bar">
+      <nav class="tab-bar" role="tablist" aria-label="Dashboard navigation">
         <button
           class="tab-btn"
+          role="tab"
+          aria-selected={activeTab === 'projects'}
+          aria-controls="panel-projects"
+          id="tab-projects"
           class:active={activeTab === 'projects'}
           onclick={() => activeTab = 'projects'}
         >
@@ -198,6 +219,10 @@
         </button>
         <button
           class="tab-btn"
+          role="tab"
+          aria-selected={activeTab === 'sessions'}
+          aria-controls="panel-sessions"
+          id="tab-sessions"
           class:active={activeTab === 'sessions'}
           onclick={() => activeTab = 'sessions'}
         >
@@ -206,10 +231,12 @@
           </svg>
           Sessions
         </button>
+        <span class="tab-indicator" aria-hidden="true" style="left: {tabIndicatorLeft}px; width: {tabIndicatorWidth}px;"></span>
       </nav>
     </header>
 
     {#if activeTab === 'projects'}
+      <article id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
       <PathBar onScan={handleScan} {isLoading} />
 
       {#if error}
@@ -233,28 +260,28 @@
           <table class="project-table">
             <thead>
               <tr>
-                <th class="w-[200px]" onclick={() => setSort('name')} class:sorted={sortKey === 'name'}>
+                <th class="w-[200px]" onclick={() => setSort('name')} class:sorted={sortKey === 'name'} aria-sort={sortKey === 'name' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by project name">
                   Project <span class="sort-arrow">{sortArrow('name')}</span>
                 </th>
-                <th class="w-[100px]" onclick={() => setSort('status')} class:sorted={sortKey === 'status'}>
+                <th class="w-[100px]" onclick={() => setSort('status')} class:sorted={sortKey === 'status'} aria-sort={sortKey === 'status' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by status">
                   Status <span class="sort-arrow">{sortArrow('status')}</span>
                 </th>
-                <th class="w-[100px]" onclick={() => setSort('branch')} class:sorted={sortKey === 'branch'}>
+                <th class="w-[100px]" onclick={() => setSort('branch')} class:sorted={sortKey === 'branch'} aria-sort={sortKey === 'branch' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by branch">
                   Branch <span class="sort-arrow">{sortArrow('branch')}</span>
                 </th>
-                <th class="w-[60px] text-center" onclick={() => setSort('ahead')} class:sorted={sortKey === 'ahead'}>
+                <th class="w-[60px] text-center" onclick={() => setSort('ahead')} class:sorted={sortKey === 'ahead'} aria-sort={sortKey === 'ahead' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by commits ahead">
                   Ahead <span class="sort-arrow">{sortArrow('ahead')}</span>
                 </th>
-                <th class="w-[60px] text-center" onclick={() => setSort('behind')} class:sorted={sortKey === 'behind'}>
+                <th class="w-[60px] text-center" onclick={() => setSort('behind')} class:sorted={sortKey === 'behind'} aria-sort={sortKey === 'behind' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by commits behind">
                   Behind <span class="sort-arrow">{sortArrow('behind')}</span>
                 </th>
-                <th class="w-[70px] text-center" onclick={() => setSort('changes')} class:sorted={sortKey === 'changes'}>
+                <th class="w-[70px] text-center" onclick={() => setSort('changes')} class:sorted={sortKey === 'changes'} aria-sort={sortKey === 'changes' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by change count">
                   Changes <span class="sort-arrow">{sortArrow('changes')}</span>
                 </th>
-                <th class="w-[90px]" onclick={() => setSort('modified')} class:sorted={sortKey === 'modified'}>
+                <th class="w-[90px]" onclick={() => setSort('modified')} class:sorted={sortKey === 'modified'} aria-sort={sortKey === 'modified' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by last modified date">
                   Modified <span class="sort-arrow">{sortArrow('modified')}</span>
                 </th>
-                <th class="w-[80px]" onclick={() => setSort('size')} class:sorted={sortKey === 'size'}>
+                <th class="w-[80px]" onclick={() => setSort('size')} class:sorted={sortKey === 'size'} aria-sort={sortKey === 'size' ? (sortAsc ? 'ascending' : 'descending') : 'none'} aria-label="Sort by folder size">
                   Size <span class="sort-arrow">{sortArrow('size')}</span>
                 </th>
                 <th class="w-[180px]">Actions</th>
@@ -268,8 +295,11 @@
           </table>
         </div>
       {/if}
+      </article>
     {:else}
-      <SessionHistory />
+      <article id="panel-sessions" role="tabpanel" aria-labelledby="tab-sessions">
+        <SessionHistory />
+      </article>
     {/if}
   </div>
 
@@ -278,7 +308,7 @@
     onBulkFetch={handleBulkFetch}
     onBulkPush={handleBulkPush}
   />
-</div>
+</main>
 
 <style>
   .header-top {
@@ -336,6 +366,7 @@
     display: flex;
     gap: 4px;
     margin-top: 16px;
+    position: relative;
   }
 
   .tab-btn {
@@ -350,8 +381,10 @@
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: color 0.2s ease;
     border-bottom: none;
+    position: relative;
+    z-index: 1;
   }
 
   .tab-btn:hover:not(.active) {
@@ -360,11 +393,17 @@
   }
 
   .tab-btn.active {
-    background: var(--color-surface);
     color: var(--color-primary);
-    border-color: var(--color-primary);
-    border-bottom: 1px solid var(--color-surface);
-    margin-bottom: -1px;
+  }
+
+  .tab-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--color-primary);
+    transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 2px 2px 0 0;
   }
 
   .error-banner {
